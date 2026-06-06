@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypeScript Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --bg2: #13161e;
+    --bg3: #1a1e28;
+    --surface: #1e2232;
+    --border: #2a2f42;
+    --accent: #3178c6;
+    --accent2: #60a5fa;
+    --accent3: #a78bfa;
+    --green: #4ade80;
+    --amber: #fbbf24;
+    --coral: #f87171;
+    --text: #e2e8f0;
+    --muted: #7c87a0;
+    --dim: #4a5568;
+    --ts-blue: #3178c6;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 260px;
+    min-width: 260px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0 40px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-logo {
+    padding: 0 20px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .sidebar-logo .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--ts-blue);
+    color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .sidebar-logo p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 8px;
+  }
+
+  .sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    border-left: 2px solid transparent;
+    transition: all 0.18s;
+  }
+
+  .sidebar nav a:hover,
+  .sidebar nav a.active {
+    color: var(--accent2);
+    border-left-color: var(--accent2);
+    background: rgba(96,165,250,0.06);
+  }
+
+  .sidebar nav .phase-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--dim);
+    padding: 14px 20px 4px;
+    text-transform: uppercase;
+  }
+
+  .sidebar nav .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--dim);
+    flex-shrink: 0;
+    transition: background 0.18s;
+  }
+
+  .sidebar nav a:hover .dot,
+  .sidebar nav a.active .dot {
+    background: var(--accent2);
+  }
+
+  /* Main content */
+  .main {
+    flex: 1;
+    padding: 48px 56px;
+    max-width: 860px;
+  }
+
+  .page-header {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .page-header h1 {
+    font-size: 36px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .page-header p {
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 60px;
+    scroll-margin-top: 24px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .phase-badge {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+
+  .phase-1 { background: rgba(49,120,198,0.2); color: #60a5fa; }
+  .phase-2 { background: rgba(74,222,128,0.15); color: #4ade80; }
+  .phase-3 { background: rgba(167,139,250,0.15); color: #a78bfa; }
+  .phase-4 { background: rgba(251,191,36,0.15); color: #fbbf24; }
+  .phase-5 { background: rgba(248,113,113,0.15); color: #f87171; }
+  .phase-6 { background: rgba(34,211,238,0.15); color: #22d3ee; }
+  .phase-7 { background: rgba(251,146,60,0.15); color: #fb923c; }
+
+  .section h2 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* Concept card */
+  .concept {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .concept-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 18px 20px 14px;
+    gap: 12px;
+  }
+
+  .concept h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .concept p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .type-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--accent2);
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Code block */
+  .code-block {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    position: relative;
+  }
+
+  .code-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .code-label span {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--dim);
+    letter-spacing: 0.5px;
+  }
+
+  .copy-btn {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { color: var(--accent2); border-color: var(--accent2); }
+
+  pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.75;
+    padding: 16px 20px;
+    overflow-x: auto;
+    color: #cdd6f4;
+  }
+
+  /* Syntax highlighting */
+  .kw { color: #cba6f7; }   /* keyword: type, interface, let, const, function */
+  .ty { color: #89b4fa; }   /* type names */
+  .st { color: #a6e3a1; }   /* strings */
+  .nm { color: #fab387; }   /* numbers */
+  .cm { color: #585b70; font-style: italic; }  /* comments */
+  .fn { color: #89dceb; }   /* function names */
+  .op { color: #f38ba8; }   /* operators, symbols */
+  .bo { color: #f9e2af; }   /* booleans */
+
+  /* Note callout */
+  .note {
+    display: flex;
+    gap: 10px;
+    background: rgba(96,165,250,0.08);
+    border: 1px solid rgba(96,165,250,0.25);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 0 20px 16px;
+    font-size: 13px;
+    color: #93c5fd;
+    line-height: 1.6;
+  }
+
+  .note .icon { flex-shrink: 0; margin-top: 1px; }
+
+  /* Tip */
+  .tip {
+    display: flex;
+    gap: 10px;
+    background: rgba(74,222,128,0.07);
+    border: 1px solid rgba(74,222,128,0.2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 0 20px 16px;
+    font-size: 13px;
+    color: #86efac;
+    line-height: 1.6;
+  }
+
+  /* Table */
+  .ts-table {
+    width: calc(100% - 40px);
+    margin: 0 20px 16px;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .ts-table th {
+    background: var(--bg3);
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .ts-table td {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+  }
+
+  .ts-table td:first-child { color: var(--accent2); }
+  .ts-table td:last-child { color: var(--muted); font-family: 'Syne', sans-serif; font-size: 12px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Divider */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="badge">TS Notes</div>
+    <p>JavaScript → TypeScript</p>
+  </div>
+  <nav>
+    <div class="phase-label">Phase 1</div>
+    <a href="#setup"><span class="dot"></span>Setup & Config</a>
+
+    <div class="phase-label">Phase 2</div>
+    <a href="#primitives"><span class="dot"></span>Primitive types</a>
+    <a href="#special"><span class="dot"></span>Special types</a>
+    <a href="#arrays"><span class="dot"></span>Arrays & tuples</a>
+    <a href="#inference"><span class="dot"></span>Type inference</a>
+
+    <div class="phase-label">Phase 3</div>
+    <a href="#interface"><span class="dot"></span>Interface</a>
+    <a href="#type-alias"><span class="dot"></span>Type alias</a>
+    <a href="#functions"><span class="dot"></span>Functions</a>
+    <a href="#enums"><span class="dot"></span>Enums</a>
+    <a href="#classes"><span class="dot"></span>Classes</a>
+
+    <div class="phase-label">Phase 4</div>
+    <a href="#narrowing"><span class="dot"></span>Narrowing</a>
+    <a href="#unions"><span class="dot"></span>Union types</a>
+    <a href="#guards"><span class="dot"></span>Type guards</a>
+
+    <div class="phase-label">Phase 5</div>
+    <a href="#generics"><span class="dot"></span>Generics</a>
+    <a href="#constraints"><span class="dot"></span>Constraints</a>
+
+    <div class="phase-label">Phase 6</div>
+    <a href="#utility"><span class="dot"></span>Utility types</a>
+    <a href="#mapped"><span class="dot"></span>Mapped types</a>
+    <a href="#conditional"><span class="dot"></span>Conditional types</a>
+    <a href="#template-lit"><span class="dot"></span>Template literals</a>
+
+    <div class="phase-label">Phase 7</div>
+    <a href="#modules"><span class="dot"></span>Modules</a>
+    <a href="#async"><span class="dot"></span>Async / Promises</a>
+    <a href="#react"><span class="dot"></span>TypeScript + React</a>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<div class="page-header">
+  <h1>TypeScript Complete Notes</h1>
+  <p>Every concept explained clearly with real code examples — for JavaScript developers.</p>
+</div>
+
+<!-- ═══ PHASE 1 ═══ -->
+<section class="section" id="setup">
+  <div class="section-header">
+    <span class="phase-badge phase-1">Phase 1</span>
+    <h2>Setup & Configuration</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>Installing TypeScript</h3>
+        <p>Install TypeScript globally or as a dev dependency in your project.</p>
+      </div>
+      <span class="type-tag">terminal</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm"># Install globally</span>
+npm install -g typescript
+
+<span class="cm"># Install as dev dependency (recommended)</span>
+npm install -D typescript ts-node @types/node
+
+<span class="cm"># Check version</span>
+tsc --version
+
+<span class="cm"># Compile a .ts file</span>
+tsc index.ts
+
+<span class="cm"># Run .ts directly with ts-node</span>
+npx ts-node index.ts</pre>
+    </div>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>tsconfig.json</h3>
+        <p>The configuration file that tells the TypeScript compiler how to behave.</p>
+      </div>
+      <span class="type-tag">config</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>tsconfig.json</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre>{
+  <span class="st">"compilerOptions"</span>: {
+    <span class="st">"target"</span>: <span class="st">"ES2020"</span>,        <span class="cm">// Output JS version</span>
+    <span class="st">"module"</span>: <span class="st">"commonjs"</span>,      <span class="cm">// Module system</span>
+    <span class="st">"strict"</span>: <span class="bo">true</span>,            <span class="cm">// Enable all strict checks — always use this!</span>
+    <span class="st">"outDir"</span>: <span class="st">"./dist"</span>,        <span class="cm">// Output folder</span>
+    <span class="st">"rootDir"</span>: <span class="st">"./src"</span>,        <span class="cm">// Source folder</span>
+    <span class="st">"esModuleInterop"</span>: <span class="bo">true</span>,   <span class="cm">// Fixes default imports</span>
+    <span class="st">"sourceMap"</span>: <span class="bo">true</span>          <span class="cm">// Generates .map files for debugging</span>
+  },
+  <span class="st">"include"</span>: [<span class="st">"src/**/*"</span>],
+  <span class="st">"exclude"</span>: [<span class="st">"node_modules"</span>]
+}</pre>
+    </div>
+    <div class="tip"><span class="icon">💡</span> Always enable <code>"strict": true</code>. It catches bugs early and forces good habits.</div>
+  </div>
+</section>
+
+<!-- ═══ PHASE 2 ═══ -->
+<section class="section" id="primitives">
+  <div class="section-header">
+    <span class="phase-badge phase-2">Phase 2</span>
+    <h2>Primitive Types</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>Basic primitive types</h3>
+        <p>TypeScript adds type annotations to JavaScript's built-in primitives.</p>
+      </div>
+      <span class="type-tag">primitives</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>primitives.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// string</span>
+<span class="kw">let</span> name: <span class="ty">string</span> = <span class="st">"Alice"</span>;
+<span class="kw">let</span> greeting: <span class="ty">string</span> = <span class="st">`Hello, ${name}!`</span>;
+
+<span class="cm">// number  (no int/float split — all numbers are the same type)</span>
+<span class="kw">let</span> age: <span class="ty">number</span> = <span class="nm">25</span>;
+<span class="kw">let</span> price: <span class="ty">number</span> = <span class="nm">9.99</span>;
+<span class="kw">let</span> hex: <span class="ty">number</span> = <span class="nm">0xff</span>;
+
+<span class="cm">// boolean</span>
+<span class="kw">let</span> isActive: <span class="ty">boolean</span> = <span class="bo">true</span>;
+<span class="kw">let</span> hasError: <span class="ty">boolean</span> = <span class="bo">false</span>;
+
+<span class="cm">// bigint</span>
+<span class="kw">let</span> big: <span class="ty">bigint</span> = <span class="nm">9007199254740991n</span>;
+
+<span class="cm">// symbol</span>
+<span class="kw">let</span> id: <span class="ty">symbol</span> = Symbol(<span class="st">"id"</span>);</pre>
+    </div>
+    <table class="ts-table">
+      <tr><th>Type</th><th>Example value</th><th>JS equivalent</th></tr>
+      <tr><td>string</td><td>"hello"</td><td>same</td></tr>
+      <tr><td>number</td><td>42, 3.14</td><td>same</td></tr>
+      <tr><td>boolean</td><td>true, false</td><td>same</td></tr>
+      <tr><td>bigint</td><td>100n</td><td>same</td></tr>
+      <tr><td>symbol</td><td>Symbol("x")</td><td>same</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="special">
+  <div class="section-header">
+    <span class="phase-badge phase-2">Phase 2</span>
+    <h2>Special Types</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>any, unknown, never, void, null, undefined</h3>
+        <p>TypeScript-specific types with important differences between them.</p>
+      </div>
+      <span class="type-tag">special types</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>special-types.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// any — disables type checking (avoid when possible)</span>
+<span class="kw">let</span> data: <span class="ty">any</span> = <span class="st">"hello"</span>;
+data = <span class="nm">42</span>;         <span class="cm">// OK — no error</span>
+data.foo();       <span class="cm">// OK — no error (dangerous!)</span>
+
+<span class="cm">// unknown — like any, but safe. Must check type before using.</span>
+<span class="kw">let</span> input: <span class="ty">unknown</span> = getUserInput();
+<span class="cm">// input.toUpperCase(); ❌ Error!</span>
+<span class="kw">if</span> (<span class="kw">typeof</span> input === <span class="st">"string"</span>) {
+  console.log(input.toUpperCase()); <span class="cm">// ✅ Safe now</span>
+}
+
+<span class="cm">// void — function returns nothing</span>
+<span class="kw">function</span> <span class="fn">logMessage</span>(msg: <span class="ty">string</span>): <span class="ty">void</span> {
+  console.log(msg); <span class="cm">// no return value</span>
+}
+
+<span class="cm">// never — function never returns (throws or infinite loop)</span>
+<span class="kw">function</span> <span class="fn">throwError</span>(msg: <span class="ty">string</span>): <span class="ty">never</span> {
+  <span class="kw">throw new</span> Error(msg);
+}
+
+<span class="cm">// null and undefined</span>
+<span class="kw">let</span> nothing: <span class="ty">null</span> = <span class="bo">null</span>;
+<span class="kw">let</span> notAssigned: <span class="ty">undefined</span> = <span class="bo">undefined</span>;
+
+<span class="cm">// Optional values (with strict mode, use | null or | undefined)</span>
+<span class="kw">let</span> maybeString: <span class="ty">string</span> | <span class="ty">null</span> = <span class="bo">null</span>;
+maybeString = <span class="st">"hello"</span>; <span class="cm">// also OK</span></pre>
+    </div>
+    <div class="note"><span class="icon">📌</span> Prefer <code>unknown</code> over <code>any</code>. With <code>unknown</code> you are forced to check the type first — making your code safe. With <code>any</code> there are no checks at all.</div>
+  </div>
+</section>
+
+<section class="section" id="arrays">
+  <div class="section-header">
+    <span class="phase-badge phase-2">Phase 2</span>
+    <h2>Arrays & Tuples</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>Arrays</h3>
+        <p>Two syntax options for typed arrays — both are equivalent.</p>
+      </div>
+      <span class="type-tag">T[]</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>arrays.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// Two syntaxes — both identical</span>
+<span class="kw">let</span> nums: <span class="ty">number</span>[] = [<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>];
+<span class="kw">let</span> strs: <span class="ty">Array</span>&lt;<span class="ty">string</span>&gt; = [<span class="st">"a"</span>, <span class="st">"b"</span>];
+
+<span class="cm">// readonly — cannot be mutated</span>
+<span class="kw">const</span> colors: <span class="ty">readonly</span> <span class="ty">string</span>[] = [<span class="st">"red"</span>, <span class="st">"blue"</span>];
+<span class="cm">// colors.push("green"); ❌ Error</span>
+
+<span class="cm">// Array of objects</span>
+<span class="kw">interface</span> <span class="ty">User</span> { name: <span class="ty">string</span>; age: <span class="ty">number</span>; }
+<span class="kw">let</span> users: <span class="ty">User</span>[] = [
+  { name: <span class="st">"Alice"</span>, age: <span class="nm">25</span> },
+  { name: <span class="st">"Bob"</span>,   age: <span class="nm">30</span> },
+];</pre>
+    </div>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>Tuples</h3>
+        <p>Fixed-length arrays where each position has a specific type.</p>
+      </div>
+      <span class="type-tag">[T, U]</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>tuples.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// Tuple: [string, number]</span>
+<span class="kw">let</span> person: [<span class="ty">string</span>, <span class="ty">number</span>] = [<span class="st">"Alice"</span>, <span class="nm">25</span>];
+<span class="kw">const</span> [personName, personAge] = person; <span class="cm">// destructuring</span>
+
+<span class="cm">// Named tuple (TS 4.0+) — more readable</span>
+<span class="kw">type</span> <span class="ty">Range</span> = [min: <span class="ty">number</span>, max: <span class="ty">number</span>];
+<span class="kw">const</span> range: <span class="ty">Range</span> = [<span class="nm">0</span>, <span class="nm">100</span>];
+
+<span class="cm">// Common use case: function returning multiple values</span>
+<span class="kw">function</span> <span class="fn">getCoords</span>(): [<span class="ty">number</span>, <span class="ty">number</span>] {
+  <span class="kw">return</span> [<span class="nm">40.7128</span>, -<span class="nm">74.0060</span>];
+}
+<span class="kw">const</span> [lat, lng] = <span class="fn">getCoords</span>();</pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="inference">
+  <div class="section-header">
+    <span class="phase-badge phase-2">Phase 2</span>
+    <h2>Type Inference</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>TypeScript infers types automatically</h3>
+        <p>You don't always have to write the type — TS figures it out from the value.</p>
+      </div>
+      <span class="type-tag">inference</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>inference.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// TypeScript infers the type from the value</span>
+<span class="kw">let</span> count = <span class="nm">5</span>;          <span class="cm">// inferred: number</span>
+<span class="kw">let</span> message = <span class="st">"hello"</span>;  <span class="cm">// inferred: string</span>
+<span class="kw">let</span> active = <span class="bo">true</span>;      <span class="cm">// inferred: boolean</span>
+
+<span class="cm">// When to annotate explicitly:</span>
+<span class="cm">// 1. When the variable starts empty</span>
+<span class="kw">let</span> items: <span class="ty">string</span>[] = [];
+
+<span class="cm">// 2. When inference would be too wide</span>
+<span class="kw">let</span> status: <span class="st">"active"</span> | <span class="st">"inactive"</span> = <span class="st">"active"</span>;
+
+<span class="cm">// 3. Function parameters always need annotation</span>
+<span class="kw">function</span> <span class="fn">add</span>(a: <span class="ty">number</span>, b: <span class="ty">number</span>): <span class="ty">number</span> {
+  <span class="kw">return</span> a + b;
+}
+
+<span class="cm">// const vs let — const infers a "literal type"</span>
+<span class="kw">const</span> pi = <span class="nm">3.14</span>;        <span class="cm">// type: 3.14 (not number)</span>
+<span class="kw">let</span>   radius = <span class="nm">5</span>;        <span class="cm">// type: number</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PHASE 3 ═══ -->
+<section class="section" id="interface">
+  <div class="section-header">
+    <span class="phase-badge phase-3">Phase 3</span>
+    <h2>Interface</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>interface — defining object shapes</h3>
+        <p>Describes the shape of an object. Can be extended and merged.</p>
+      </div>
+      <span class="type-tag">interface</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>interface.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// Basic interface</span>
+<span class="kw">interface</span> <span class="ty">User</span> {
+  id: <span class="ty">number</span>;
+  name: <span class="ty">string</span>;
+  email?: <span class="ty">string</span>;       <span class="cm">// optional property</span>
+  <span class="kw">readonly</span> createdAt: <span class="ty">Date</span>; <span class="cm">// cannot be changed after creation</span>
+}
+
+<span class="kw">const</span> user: <span class="ty">User</span> = {
+  id: <span class="nm">1</span>,
+  name: <span class="st">"Alice"</span>,
+  createdAt: <span class="kw">new</span> Date(),
+};
+
+<span class="cm">// Extending interfaces</span>
+<span class="kw">interface</span> <span class="ty">Admin</span> <span class="kw">extends</span> <span class="ty">User</span> {
+  role: <span class="st">"superadmin"</span> | <span class="st">"moderator"</span>;
+  permissions: <span class="ty">string</span>[];
+}
+
+<span class="cm">// Method signatures in interface</span>
+<span class="kw">interface</span> <span class="ty">Animal</span> {
+  name: <span class="ty">string</span>;
+  <span class="fn">speak</span>(): <span class="ty">string</span>;
+  <span class="fn">move</span>(distance: <span class="ty">number</span>): <span class="ty">void</span>;
+}
+
+<span class="cm">// Implementing interface in a class</span>
+<span class="kw">class</span> <span class="ty">Dog</span> <span class="kw">implements</span> <span class="ty">Animal</span> {
+  name = <span class="st">"Rex"</span>;
+  <span class="fn">speak</span>() { <span class="kw">return</span> <span class="st">"Woof!"</span>; }
+  <span class="fn">move</span>(d: <span class="ty">number</span>) { console.log(<span class="st">`Moved ${d}m`</span>); }
+}</pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="type-alias">
+  <div class="section-header">
+    <span class="phase-badge phase-3">Phase 3</span>
+    <h2>Type Alias</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>type — naming any type expression</h3>
+        <p>More flexible than interface — can represent unions, primitives, tuples, and more.</p>
+      </div>
+      <span class="type-tag">type</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>type-alias.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// Object shape (similar to interface)</span>
+<span class="kw">type</span> <span class="ty">Point</span> = { x: <span class="ty">number</span>; y: <span class="ty">number</span> };
+
+<span class="cm">// Union type</span>
+<span class="kw">type</span> <span class="ty">Status</span> = <span class="st">"active"</span> | <span class="st">"inactive"</span> | <span class="st">"pending"</span>;
+
+<span class="cm">// Intersection type — combining two types</span>
+<span class="kw">type</span> <span class="ty">WithTimestamps</span> = { createdAt: <span class="ty">Date</span>; updatedAt: <span class="ty">Date</span> };
+<span class="kw">type</span> <span class="ty">UserRecord</span> = <span class="ty">Point</span> & <span class="ty">WithTimestamps</span>; <span class="cm">// has all properties</span>
+
+<span class="cm">// Tuple type</span>
+<span class="kw">type</span> <span class="ty">Pair</span>&lt;<span class="ty">T</span>&gt; = [<span class="ty">T</span>, <span class="ty">T</span>];
+
+<span class="cm">// Function type</span>
+<span class="kw">type</span> <span class="ty">Callback</span> = (err: <span class="ty">Error</span> | <span class="ty">null</span>, result: <span class="ty">string</span>) => <span class="ty">void</span>;
+
+<span class="cm">// interface vs type — main difference:</span>
+<span class="cm">// interface can be reopened/merged, type cannot</span>
+<span class="kw">interface</span> <span class="ty">Box</span> { width: <span class="ty">number</span> }
+<span class="kw">interface</span> <span class="ty">Box</span> { height: <span class="ty">number</span> } <span class="cm">// ✅ merges — Box now has both</span>
+
+<span class="kw">type</span> <span class="ty">Bag</span> = { width: <span class="ty">number</span> }
+<span class="cm">// type Bag = { height: number } ❌ Error — cannot redeclare</span></pre>
+    </div>
+    <div class="note"><span class="icon">📌</span> Use <code>interface</code> for object shapes that may be extended. Use <code>type</code> for unions, intersections, tuples, and function types.</div>
+  </div>
+</section>
+
+<section class="section" id="functions">
+  <div class="section-header">
+    <span class="phase-badge phase-3">Phase 3</span>
+    <h2>Functions</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>Typing functions in every style</h3>
+        <p>Parameters, return types, optional args, default values, rest params, overloads.</p>
+      </div>
+      <span class="type-tag">functions</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>functions.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// Named function</span>
+<span class="kw">function</span> <span class="fn">greet</span>(name: <span class="ty">string</span>): <span class="ty">string</span> {
+  <span class="kw">return</span> <span class="st">`Hello, ${name}!`</span>;
+}
+
+<span class="cm">// Arrow function</span>
+<span class="kw">const</span> <span class="fn">add</span> = (a: <span class="ty">number</span>, b: <span class="ty">number</span>): <span class="ty">number</span> => a + b;
+
+<span class="cm">// Optional parameter (use ? suffix)</span>
+<span class="kw">function</span> <span class="fn">hello</span>(name: <span class="ty">string</span>, greeting?: <span class="ty">string</span>): <span class="ty">string</span> {
+  <span class="kw">return</span> <span class="st">`${greeting ?? "Hi"}, ${name}!`</span>;
+}
+
+<span class="cm">// Default parameter</span>
+<span class="kw">function</span> <span class="fn">repeat</span>(str: <span class="ty">string</span>, times: <span class="ty">number</span> = <span class="nm">3</span>): <span class="ty">string</span> {
+  <span class="kw">return</span> str.repeat(times);
+}
+
+<span class="cm">// Rest parameters</span>
+<span class="kw">function</span> <span class="fn">sum</span>(...nums: <span class="ty">number</span>[]): <span class="ty">number</span> {
+  <span class="kw">return</span> nums.reduce((a, b) => a + b, <span class="nm">0</span>);
+}
+
+<span class="cm">// Function type as a variable</span>
+<span class="kw">type</span> <span class="ty">MathOp</span> = (a: <span class="ty">number</span>, b: <span class="ty">number</span>) => <span class="ty">number</span>;
+<span class="kw">const</span> multiply: <span class="ty">MathOp</span> = (a, b) => a * b;
+
+<span class="cm">// Function overloads — different signatures for the same function</span>
+<span class="kw">function</span> <span class="fn">format</span>(value: <span class="ty">string</span>): <span class="ty">string</span>;
+<span class="kw">function</span> <span class="fn">format</span>(value: <span class="ty">number</span>, decimals: <span class="ty">number</span>): <span class="ty">string</span>;
+<span class="kw">function</span> <span class="fn">format</span>(value: <span class="ty">string</span> | <span class="ty">number</span>, decimals = <span class="nm">2</span>): <span class="ty">string</span> {
+  <span class="kw">if</span> (<span class="kw">typeof</span> value === <span class="st">"string"</span>) <span class="kw">return</span> value.trim();
+  <span class="kw">return</span> value.toFixed(decimals);
+}</pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="enums">
+  <div class="section-header">
+    <span class="phase-badge phase-3">Phase 3</span>
+    <h2>Enums</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>enum — named set of constants</h3>
+        <p>Group related constants under one name. TypeScript's own feature (not in JS).</p>
+      </div>
+      <span class="type-tag">enum</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>enums.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// Numeric enum (default — starts at 0)</span>
+<span class="kw">enum</span> <span class="ty">Direction</span> {
+  Up,    <span class="cm">// 0</span>
+  Down,  <span class="cm">// 1</span>
+  Left,  <span class="cm">// 2</span>
+  Right  <span class="cm">// 3</span>
+}
+<span class="kw">const</span> move = <span class="ty">Direction</span>.Up; <span class="cm">// 0</span>
+
+<span class="cm">// String enum (preferred — more readable)</span>
+<span class="kw">enum</span> <span class="ty">Status</span> {
+  Active   = <span class="st">"ACTIVE"</span>,
+  Inactive = <span class="st">"INACTIVE"</span>,
+  Pending  = <span class="st">"PENDING"</span>,
+}
+<span class="kw">const</span> status = <span class="ty">Status</span>.Active; <span class="cm">// "ACTIVE"</span>
+
+<span class="cm">// const enum — compiled away, no runtime object</span>
+<span class="kw">const enum</span> <span class="ty">Color</span> { Red, Green, Blue }
+<span class="kw">const</span> c = <span class="ty">Color</span>.Red; <span class="cm">// compiles to: const c = 0;</span>
+
+<span class="cm">// Using enum in a function</span>
+<span class="kw">function</span> <span class="fn">handleStatus</span>(s: <span class="ty">Status</span>): <span class="ty">void</span> {
+  <span class="kw">if</span> (s === <span class="ty">Status</span>.Active) console.log(<span class="st">"User is active"</span>);
+}</pre>
+    </div>
+    <div class="tip"><span class="icon">💡</span> String enums are better than numeric ones — they're readable in logs and debugging. Some prefer <code>as const</code> objects over enums for zero runtime overhead.</div>
+  </div>
+</section>
+
+<section class="section" id="classes">
+  <div class="section-header">
+    <span class="phase-badge phase-3">Phase 3</span>
+    <h2>Classes</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>TypeScript classes</h3>
+        <p>Access modifiers, readonly, abstract classes — all added on top of JS classes.</p>
+      </div>
+      <span class="type-tag">class</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>classes.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="kw">class</span> <span class="ty">BankAccount</span> {
+  <span class="cm">// public: accessible anywhere (default)</span>
+  <span class="kw">public</span> owner: <span class="ty">string</span>;
+  <span class="cm">// private: only inside this class</span>
+  <span class="kw">private</span> balance: <span class="ty">number</span>;
+  <span class="cm">// protected: inside class + subclasses</span>
+  <span class="kw">protected</span> bankCode: <span class="ty">string</span>;
+  <span class="cm">// readonly: set once, never changed</span>
+  <span class="kw">readonly</span> accountId: <span class="ty">string</span>;
+
+  <span class="cm">// Shorthand constructor (public/private in params = auto-assign)</span>
+  <span class="kw">constructor</span>(<span class="kw">public</span> name: <span class="ty">string</span>, <span class="kw">private</span> pin: <span class="ty">number</span>) {
+    <span class="kw">this</span>.owner = name;
+    <span class="kw">this</span>.balance = <span class="nm">0</span>;
+    <span class="kw">this</span>.bankCode = <span class="st">"BANK001"</span>;
+    <span class="kw">this</span>.accountId = Math.random().toString(<span class="nm">36</span>);
+  }
+
+  <span class="fn">deposit</span>(amount: <span class="ty">number</span>): <span class="ty">void</span> {
+    <span class="kw">this</span>.balance += amount;
+  }
+
+  <span class="cm">// getter</span>
+  <span class="kw">get</span> <span class="fn">currentBalance</span>(): <span class="ty">number</span> {
+    <span class="kw">return</span> <span class="kw">this</span>.balance;
+  }
+}
+
+<span class="cm">// Inheritance</span>
+<span class="kw">class</span> <span class="ty">SavingsAccount</span> <span class="kw">extends</span> <span class="ty">BankAccount</span> {
+  <span class="kw">constructor</span>(name: <span class="ty">string</span>, pin: <span class="ty">number</span>, <span class="kw">private</span> rate: <span class="ty">number</span>) {
+    <span class="kw">super</span>(name, pin);
+  }
+  <span class="fn">addInterest</span>(): <span class="ty">void</span> {
+    <span class="cm">// Can access protected from parent</span>
+    console.log(<span class="kw">this</span>.bankCode);
+  }
+}</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PHASE 4 ═══ -->
+<section class="section" id="narrowing">
+  <div class="section-header">
+    <span class="phase-badge phase-4">Phase 4</span>
+    <h2>Narrowing</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>typeof & instanceof narrowing</h3>
+        <p>TypeScript becomes smarter inside if-blocks — it narrows the type based on checks.</p>
+      </div>
+      <span class="type-tag">narrowing</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>narrowing.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// typeof narrowing</span>
+<span class="kw">function</span> <span class="fn">processInput</span>(input: <span class="ty">string</span> | <span class="ty">number</span>) {
+  <span class="kw">if</span> (<span class="kw">typeof</span> input === <span class="st">"string"</span>) {
+    <span class="cm">// TypeScript knows input is string here</span>
+    console.log(input.toUpperCase());
+  } <span class="kw">else</span> {
+    <span class="cm">// TypeScript knows input is number here</span>
+    console.log(input.toFixed(<span class="nm">2</span>));
+  }
+}
+
+<span class="cm">// instanceof narrowing</span>
+<span class="kw">function</span> <span class="fn">handleError</span>(err: <span class="ty">unknown</span>) {
+  <span class="kw">if</span> (err <span class="kw">instanceof</span> Error) {
+    console.log(err.message); <span class="cm">// safe</span>
+  }
+}
+
+<span class="cm">// in operator narrowing</span>
+<span class="kw">interface</span> <span class="ty">Cat</span> { meow: () => <span class="ty">void</span> }
+<span class="kw">interface</span> <span class="ty">Dog</span> { bark: () => <span class="ty">void</span> }
+
+<span class="kw">function</span> <span class="fn">makeNoise</span>(pet: <span class="ty">Cat</span> | <span class="ty">Dog</span>) {
+  <span class="kw">if</span> (<span class="st">"meow"</span> <span class="kw">in</span> pet) {
+    pet.meow();  <span class="cm">// Cat</span>
+  } <span class="kw">else</span> {
+    pet.bark();  <span class="cm">// Dog</span>
+  }
+}
+
+<span class="cm">// Truthiness narrowing (null/undefined check)</span>
+<span class="kw">function</span> <span class="fn">print</span>(value: <span class="ty">string</span> | <span class="ty">null</span>) {
+  <span class="kw">if</span> (value) {
+    console.log(value.toUpperCase()); <span class="cm">// string here</span>
+  }
+}</pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="unions">
+  <div class="section-header">
+    <span class="phase-badge phase-4">Phase 4</span>
+    <h2>Union Types & Discriminated Unions</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>Union types & discriminated unions</h3>
+        <p>A value that can be one of several types. Use a "tag" field to discriminate.</p>
+      </div>
+      <span class="type-tag">A | B</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>unions.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// Simple union</span>
+<span class="kw">type</span> <span class="ty">ID</span> = <span class="ty">string</span> | <span class="ty">number</span>;
+<span class="kw">function</span> <span class="fn">printId</span>(id: <span class="ty">ID</span>) {
+  console.log(id.toString());
+}
+
+<span class="cm">// Discriminated union — use a shared "kind" or "type" field</span>
+<span class="kw">interface</span> <span class="ty">Circle</span>    { kind: <span class="st">"circle"</span>;    radius: <span class="ty">number</span> }
+<span class="kw">interface</span> <span class="ty">Square</span>    { kind: <span class="st">"square"</span>;    side: <span class="ty">number</span>   }
+<span class="kw">interface</span> <span class="ty">Rectangle</span> { kind: <span class="st">"rectangle"</span>; w: <span class="ty">number</span>; h: <span class="ty">number</span> }
+
+<span class="kw">type</span> <span class="ty">Shape</span> = <span class="ty">Circle</span> | <span class="ty">Square</span> | <span class="ty">Rectangle</span>;
+
+<span class="kw">function</span> <span class="fn">area</span>(shape: <span class="ty">Shape</span>): <span class="ty">number</span> {
+  <span class="kw">switch</span> (shape.kind) {
+    <span class="kw">case</span> <span class="st">"circle"</span>:    <span class="kw">return</span> Math.PI * shape.radius ** <span class="nm">2</span>;
+    <span class="kw">case</span> <span class="st">"square"</span>:    <span class="kw">return</span> shape.side ** <span class="nm">2</span>;
+    <span class="kw">case</span> <span class="st">"rectangle"</span>: <span class="kw">return</span> shape.w * shape.h;
+  }
+}</pre>
+    </div>
+    <div class="tip"><span class="icon">💡</span> Discriminated unions are the most powerful pattern in TypeScript for modeling real-world state — use them for API responses, form states, loading states, etc.</div>
+  </div>
+</section>
+
+<section class="section" id="guards">
+  <div class="section-header">
+    <span class="phase-badge phase-4">Phase 4</span>
+    <h2>Custom Type Guards</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>is — user-defined type guard</h3>
+        <p>Write your own narrowing function that tells TypeScript what type something is.</p>
+      </div>
+      <span class="type-tag">is · satisfies</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>type-guards.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="kw">interface</span> <span class="ty">Fish</span>  { swim: () => <span class="ty">void</span> }
+<span class="kw">interface</span> <span class="ty">Bird</span>  { fly: () => <span class="ty">void</span>  }
+
+<span class="cm">// Return type "pet is Fish" tells TS the type when it returns true</span>
+<span class="kw">function</span> <span class="fn">isFish</span>(pet: <span class="ty">Fish</span> | <span class="ty">Bird</span>): pet <span class="kw">is</span> <span class="ty">Fish</span> {
+  <span class="kw">return</span> (pet <span class="kw">as</span> <span class="ty">Fish</span>).swim !== <span class="bo">undefined</span>;
+}
+
+<span class="kw">const</span> pet: <span class="ty">Fish</span> | <span class="ty">Bird</span> = { swim: () => console.log(<span class="st">"🐟"</span>) };
+<span class="kw">if</span> (<span class="fn">isFish</span>(pet)) {
+  pet.swim();  <span class="cm">// TS knows it's Fish here</span>
+}
+
+<span class="cm">// satisfies — validate without widening the type (TS 4.9+)</span>
+<span class="kw">type</span> <span class="ty">Colors</span> = <span class="st">"red"</span> | <span class="st">"green"</span> | <span class="st">"blue"</span>;
+<span class="kw">type</span> <span class="ty">Palette</span> = Record&lt;<span class="ty">Colors</span>, [<span class="ty">number</span>, <span class="ty">number</span>, <span class="ty">number</span>]&gt;;
+
+<span class="kw">const</span> palette = {
+  red:   [<span class="nm">255</span>, <span class="nm">0</span>, <span class="nm">0</span>],
+  green: [<span class="nm">0</span>, <span class="nm">128</span>, <span class="nm">0</span>],
+  blue:  [<span class="nm">0</span>, <span class="nm">0</span>, <span class="nm">255</span>],
+} <span class="kw">satisfies</span> <span class="ty">Palette</span>; <span class="cm">// ✅ validated, type stays specific</span>
+
+palette.red[<span class="nm">0</span>]; <span class="cm">// TS knows this is a number (not widened)</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PHASE 5 ═══ -->
+<section class="section" id="generics">
+  <div class="section-header">
+    <span class="phase-badge phase-5">Phase 5</span>
+    <h2>Generics</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>Generic functions & interfaces</h3>
+        <p>Write code that works with any type, while keeping full type safety.</p>
+      </div>
+      <span class="type-tag">&lt;T&gt;</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>generics.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// Generic function — T is a type placeholder</span>
+<span class="kw">function</span> <span class="fn">identity</span>&lt;<span class="ty">T</span>&gt;(arg: <span class="ty">T</span>): <span class="ty">T</span> {
+  <span class="kw">return</span> arg;
+}
+identity&lt;<span class="ty">string</span>&gt;(<span class="st">"hello"</span>); <span class="cm">// explicit</span>
+identity(<span class="nm">42</span>);             <span class="cm">// inferred: T = number</span>
+
+<span class="cm">// Useful generic: wrap any value in an array</span>
+<span class="kw">function</span> <span class="fn">toArray</span>&lt;<span class="ty">T</span>&gt;(value: <span class="ty">T</span>): <span class="ty">T</span>[] {
+  <span class="kw">return</span> [value];
+}
+
+<span class="cm">// Generic interface</span>
+<span class="kw">interface</span> <span class="ty">ApiResponse</span>&lt;<span class="ty">T</span>&gt; {
+  data: <span class="ty">T</span>;
+  status: <span class="ty">number</span>;
+  message: <span class="ty">string</span>;
+}
+
+<span class="kw">type</span> <span class="ty">UserResponse</span> = <span class="ty">ApiResponse</span>&lt;<span class="ty">User</span>&gt;;
+<span class="kw">type</span> <span class="ty">ListResponse</span> = <span class="ty">ApiResponse</span>&lt;<span class="ty">User</span>[]&gt;;
+
+<span class="cm">// Generic class</span>
+<span class="kw">class</span> <span class="ty">Stack</span>&lt;<span class="ty">T</span>&gt; {
+  <span class="kw">private</span> items: <span class="ty">T</span>[] = [];
+
+  <span class="fn">push</span>(item: <span class="ty">T</span>): <span class="ty">void</span>  { <span class="kw">this</span>.items.push(item); }
+  <span class="fn">pop</span>(): <span class="ty">T</span> | <span class="ty">undefined</span> { <span class="kw">return</span> <span class="kw">this</span>.items.pop(); }
+  <span class="fn">peek</span>(): <span class="ty">T</span> | <span class="ty">undefined</span>{ <span class="kw">return</span> <span class="kw">this</span>.items.at(-<span class="nm">1</span>); }
+}
+
+<span class="kw">const</span> numStack = <span class="kw">new</span> Stack&lt;<span class="ty">number</span>&gt;();
+numStack.push(<span class="nm">1</span>); numStack.push(<span class="nm">2</span>);
+numStack.pop(); <span class="cm">// 2</span></pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="constraints">
+  <div class="section-header">
+    <span class="phase-badge phase-5">Phase 5</span>
+    <h2>Generic Constraints & keyof</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>extends, keyof, typeof in generics</h3>
+        <p>Limit what types T can be, and use keys of objects as types.</p>
+      </div>
+      <span class="type-tag">extends · keyof</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>constraints.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// Constraint: T must have a .length property</span>
+<span class="kw">function</span> <span class="fn">getLength</span>&lt;<span class="ty">T</span> <span class="kw">extends</span> { length: <span class="ty">number</span> }&gt;(arg: <span class="ty">T</span>): <span class="ty">number</span> {
+  <span class="kw">return</span> arg.length;
+}
+getLength(<span class="st">"hello"</span>);   <span class="cm">// ✅ string has .length</span>
+getLength([<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>]); <span class="cm">// ✅ array has .length</span>
+
+<span class="cm">// keyof — the union of all keys of T</span>
+<span class="kw">function</span> <span class="fn">getProperty</span>&lt;<span class="ty">T</span>, <span class="ty">K</span> <span class="kw">extends</span> <span class="kw">keyof</span> <span class="ty">T</span>&gt;(obj: <span class="ty">T</span>, key: <span class="ty">K</span>): <span class="ty">T</span>[<span class="ty">K</span>] {
+  <span class="kw">return</span> obj[key];
+}
+
+<span class="kw">const</span> user = { name: <span class="st">"Alice"</span>, age: <span class="nm">25</span> };
+getProperty(user, <span class="st">"name"</span>); <span class="cm">// ✅ returns string</span>
+getProperty(user, <span class="st">"age"</span>);  <span class="cm">// ✅ returns number</span>
+<span class="cm">// getProperty(user, "email"); ❌ Error — "email" not in user</span>
+
+<span class="cm">// Default type parameter</span>
+<span class="kw">interface</span> <span class="ty">Box</span>&lt;<span class="ty">T</span> = <span class="ty">string</span>&gt; {
+  value: <span class="ty">T</span>;
+}
+<span class="kw">const</span> b1: <span class="ty">Box</span> = { value: <span class="st">"hello"</span> };        <span class="cm">// T = string</span>
+<span class="kw">const</span> b2: <span class="ty">Box</span>&lt;<span class="ty">number</span>&gt; = { value: <span class="nm">42</span> };     <span class="cm">// T = number</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PHASE 6 ═══ -->
+<section class="section" id="utility">
+  <div class="section-header">
+    <span class="phase-badge phase-6">Phase 6</span>
+    <h2>Built-in Utility Types</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>TypeScript's built-in helpers</h3>
+        <p>Transform existing types without rewriting them.</p>
+      </div>
+      <span class="type-tag">Partial · Pick · Omit</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>utility-types.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="kw">interface</span> <span class="ty">User</span> {
+  id: <span class="ty">number</span>;
+  name: <span class="ty">string</span>;
+  email: <span class="ty">string</span>;
+  age: <span class="ty">number</span>;
+}
+
+<span class="cm">// Partial — all fields become optional</span>
+<span class="kw">type</span> <span class="ty">UserUpdate</span> = Partial&lt;<span class="ty">User</span>&gt;;
+<span class="cm">// { id?: number; name?: string; ... }</span>
+
+<span class="cm">// Required — all optional fields become required</span>
+<span class="kw">type</span> <span class="ty">FullUser</span> = Required&lt;<span class="ty">User</span>&gt;;
+
+<span class="cm">// Readonly — all fields become readonly</span>
+<span class="kw">type</span> <span class="ty">FrozenUser</span> = Readonly&lt;<span class="ty">User</span>&gt;;
+
+<span class="cm">// Pick — keep only specified keys</span>
+<span class="kw">type</span> <span class="ty">UserPreview</span> = Pick&lt;<span class="ty">User</span>, <span class="st">"id"</span> | <span class="st">"name"</span>&gt;;
+<span class="cm">// { id: number; name: string }</span>
+
+<span class="cm">// Omit — remove specified keys</span>
+<span class="kw">type</span> <span class="ty">UserWithoutId</span> = Omit&lt;<span class="ty">User</span>, <span class="st">"id"</span>&gt;;
+<span class="cm">// { name: string; email: string; age: number }</span>
+
+<span class="cm">// Record — object with specific keys and value type</span>
+<span class="kw">type</span> <span class="ty">Scores</span> = Record&lt;<span class="ty">string</span>, <span class="ty">number</span>&gt;;
+<span class="kw">const</span> scores: <span class="ty">Scores</span> = { alice: <span class="nm">95</span>, bob: <span class="nm">87</span> };
+
+<span class="cm">// ReturnType — extract a function's return type</span>
+<span class="kw">function</span> <span class="fn">getUser</span>() { <span class="kw">return</span> { name: <span class="st">"Alice"</span>, age: <span class="nm">25</span> }; }
+<span class="kw">type</span> <span class="ty">GetUserReturn</span> = ReturnType&lt;<span class="kw">typeof</span> getUser&gt;;
+<span class="cm">// { name: string; age: number }</span>
+
+<span class="cm">// Parameters — extract a function's params as a tuple</span>
+<span class="kw">function</span> <span class="fn">add</span>(a: <span class="ty">number</span>, b: <span class="ty">number</span>) { <span class="kw">return</span> a + b; }
+<span class="kw">type</span> <span class="ty">AddParams</span> = Parameters&lt;<span class="kw">typeof</span> add&gt;; <span class="cm">// [number, number]</span>
+
+<span class="cm">// NonNullable — remove null and undefined</span>
+<span class="kw">type</span> <span class="ty">MaybeString</span> = <span class="ty">string</span> | <span class="ty">null</span> | <span class="ty">undefined</span>;
+<span class="kw">type</span> <span class="ty">DefinitelyString</span> = NonNullable&lt;<span class="ty">MaybeString</span>&gt;; <span class="cm">// string</span></pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="mapped">
+  <div class="section-header">
+    <span class="phase-badge phase-6">Phase 6</span>
+    <h2>Mapped Types</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>Transform every key of a type</h3>
+        <p>Loop over the keys of a type and transform each one.</p>
+      </div>
+      <span class="type-tag">{ [K in keyof T] }</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>mapped-types.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// Make all values optional (this is how Partial works internally)</span>
+<span class="kw">type</span> <span class="ty">MyPartial</span>&lt;<span class="ty">T</span>&gt; = {
+  [<span class="ty">K</span> <span class="kw">in</span> <span class="kw">keyof</span> <span class="ty">T</span>]?: <span class="ty">T</span>[<span class="ty">K</span>];
+};
+
+<span class="cm">// Make all values nullable</span>
+<span class="kw">type</span> <span class="ty">Nullable</span>&lt;<span class="ty">T</span>&gt; = {
+  [<span class="ty">K</span> <span class="kw">in</span> <span class="kw">keyof</span> <span class="ty">T</span>]: <span class="ty">T</span>[<span class="ty">K</span>] | <span class="ty">null</span>;
+};
+
+<span class="cm">// Getter type — all values become functions returning that type</span>
+<span class="kw">type</span> <span class="ty">Getters</span>&lt;<span class="ty">T</span>&gt; = {
+  [<span class="ty">K</span> <span class="kw">in</span> <span class="kw">keyof</span> <span class="ty">T</span> <span class="kw">as</span> <span class="st">`get${Capitalize&lt;string &amp; K&gt;}`</span>]: () => <span class="ty">T</span>[<span class="ty">K</span>];
+};
+
+<span class="kw">interface</span> <span class="ty">Person</span> { name: <span class="ty">string</span>; age: <span class="ty">number</span> }
+<span class="kw">type</span> <span class="ty">PersonGetters</span> = <span class="ty">Getters</span>&lt;<span class="ty">Person</span>&gt;;
+<span class="cm">// { getName: () => string; getAge: () => number }</span>
+
+<span class="cm">// Flags — turn all values into booleans</span>
+<span class="kw">type</span> <span class="ty">Flags</span>&lt;<span class="ty">T</span>&gt; = { [<span class="ty">K</span> <span class="kw">in</span> <span class="kw">keyof</span> <span class="ty">T</span>]: <span class="ty">boolean</span> };
+<span class="kw">type</span> <span class="ty">UserFlags</span> = <span class="ty">Flags</span>&lt;<span class="ty">Person</span>&gt;;
+<span class="cm">// { name: boolean; age: boolean }</span></pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="conditional">
+  <div class="section-header">
+    <span class="phase-badge phase-6">Phase 6</span>
+    <h2>Conditional Types</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>T extends U ? X : Y</h3>
+        <p>Type-level if/else. Extremely powerful for advanced type manipulation.</p>
+      </div>
+      <span class="type-tag">infer</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>conditional-types.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// Basic conditional type</span>
+<span class="kw">type</span> <span class="ty">IsString</span>&lt;<span class="ty">T</span>&gt; = <span class="ty">T</span> <span class="kw">extends</span> <span class="ty">string</span> ? <span class="st">"yes"</span> : <span class="st">"no"</span>;
+
+<span class="kw">type</span> <span class="ty">A</span> = <span class="ty">IsString</span>&lt;<span class="ty">string</span>&gt;; <span class="cm">// "yes"</span>
+<span class="kw">type</span> <span class="ty">B</span> = <span class="ty">IsString</span>&lt;<span class="ty">number</span>&gt;; <span class="cm">// "no"</span>
+
+<span class="cm">// infer — extract a type from within another type</span>
+<span class="cm">// Extract the element type from an array type</span>
+<span class="kw">type</span> <span class="ty">ElementType</span>&lt;<span class="ty">T</span>&gt; = <span class="ty">T</span> <span class="kw">extends</span> (<span class="kw">infer</span> <span class="ty">E</span>)[] ? <span class="ty">E</span> : <span class="ty">never</span>;
+
+<span class="kw">type</span> <span class="ty">NumEl</span> = <span class="ty">ElementType</span>&lt;<span class="ty">number</span>[]&gt;;  <span class="cm">// number</span>
+<span class="kw">type</span> <span class="ty">StrEl</span> = <span class="ty">ElementType</span>&lt;<span class="ty">string</span>[]&gt;;  <span class="cm">// string</span>
+
+<span class="cm">// Extract the return type of a function</span>
+<span class="kw">type</span> <span class="ty">MyReturnType</span>&lt;<span class="ty">T</span>&gt; = <span class="ty">T</span> <span class="kw">extends</span> (...args: <span class="ty">any</span>[]) => <span class="kw">infer</span> <span class="ty">R</span> ? <span class="ty">R</span> : <span class="ty">never</span>;
+
+<span class="kw">type</span> <span class="ty">R</span> = <span class="ty">MyReturnType</span>&lt;() => <span class="ty">string</span>&gt;;  <span class="cm">// string</span>
+
+<span class="cm">// Exclude and Extract (built-in using conditional types)</span>
+<span class="kw">type</span> <span class="ty">MyExclude</span>&lt;<span class="ty">T</span>, <span class="ty">U</span>&gt; = <span class="ty">T</span> <span class="kw">extends</span> <span class="ty">U</span> ? <span class="ty">never</span> : <span class="ty">T</span>;
+
+<span class="kw">type</span> <span class="ty">Without3</span> = <span class="ty">MyExclude</span>&lt;<span class="nm">1</span> | <span class="nm">2</span> | <span class="nm">3</span>, <span class="nm">3</span>&gt;; <span class="cm">// 1 | 2</span></pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="template-lit">
+  <div class="section-header">
+    <span class="phase-badge phase-6">Phase 6</span>
+    <h2>Template Literal Types</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>String manipulation at the type level</h3>
+        <p>Combine string literal types using template syntax.</p>
+      </div>
+      <span class="type-tag">`${A}${B}`</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>template-literals.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// Combine two union types into all combinations</span>
+<span class="kw">type</span> <span class="ty">Direction</span> = <span class="st">"top"</span> | <span class="st">"bottom"</span> | <span class="st">"left"</span> | <span class="st">"right"</span>;
+<span class="kw">type</span> <span class="ty">CSSProp</span> = <span class="st">`margin-${<span class="ty">Direction</span>}`</span>;
+<span class="cm">// "margin-top" | "margin-bottom" | "margin-left" | "margin-right"</span>
+
+<span class="cm">// Event handler names</span>
+<span class="kw">type</span> <span class="ty">Events</span> = <span class="st">"click"</span> | <span class="st">"focus"</span> | <span class="st">"blur"</span>;
+<span class="kw">type</span> <span class="ty">EventListeners</span> = <span class="st">`on${Capitalize&lt;<span class="ty">Events</span>&gt;}`</span>;
+<span class="cm">// "onClick" | "onFocus" | "onBlur"</span>
+
+<span class="cm">// Getter/setter generation pattern</span>
+<span class="kw">type</span> <span class="ty">PropEventSource</span>&lt;<span class="ty">T</span>&gt; = {
+  <span class="kw">on</span>&lt;<span class="ty">K</span> <span class="kw">extends</span> <span class="ty">string</span> & <span class="kw">keyof</span> <span class="ty">T</span>&gt;(
+    event: <span class="st">`${<span class="ty">K</span>}Changed`</span>,
+    cb: (v: <span class="ty">T</span>[<span class="ty">K</span>]) => <span class="ty">void</span>
+  ): <span class="ty">void</span>;
+};
+
+<span class="cm">// Built-in string utility types</span>
+<span class="kw">type</span> <span class="ty">U</span> = Uppercase&lt;<span class="st">"hello"</span>&gt;;      <span class="cm">// "HELLO"</span>
+<span class="kw">type</span> <span class="ty">L</span> = Lowercase&lt;<span class="st">"WORLD"</span>&gt;;      <span class="cm">// "world"</span>
+<span class="kw">type</span> <span class="ty">C</span> = Capitalize&lt;<span class="st">"foo"</span>&gt;;        <span class="cm">// "Foo"</span>
+<span class="kw">type</span> <span class="ty">D</span> = Uncapitalize&lt;<span class="st">"Hello"</span>&gt;;   <span class="cm">// "hello"</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PHASE 7 ═══ -->
+<section class="section" id="modules">
+  <div class="section-header">
+    <span class="phase-badge phase-7">Phase 7</span>
+    <h2>Modules & Namespaces</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>import / export in TypeScript</h3>
+        <p>TypeScript fully supports ES modules. You can also export types.</p>
+      </div>
+      <span class="type-tag">modules</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>modules.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="cm">// types.ts — export types</span>
+<span class="kw">export interface</span> <span class="ty">User</span> { id: <span class="ty">number</span>; name: <span class="ty">string</span> }
+<span class="kw">export type</span> <span class="ty">Status</span> = <span class="st">"active"</span> | <span class="st">"inactive"</span>;
+
+<span class="cm">// utils.ts — export functions</span>
+<span class="kw">export function</span> <span class="fn">formatDate</span>(date: <span class="ty">Date</span>): <span class="ty">string</span> {
+  <span class="kw">return</span> date.toISOString().split(<span class="st">"T"</span>)[<span class="nm">0</span>];
+}
+<span class="kw">export const</span> VERSION = <span class="st">"1.0.0"</span>;
+
+<span class="cm">// main.ts — import</span>
+<span class="kw">import</span> { <span class="ty">User</span>, <span class="ty">Status</span> } <span class="kw">from</span> <span class="st">"./types"</span>;
+<span class="kw">import</span> { <span class="fn">formatDate</span>, VERSION } <span class="kw">from</span> <span class="st">"./utils"</span>;
+
+<span class="cm">// Import type only (erased at compile time)</span>
+<span class="kw">import type</span> { <span class="ty">User</span> } <span class="kw">from</span> <span class="st">"./types"</span>;
+
+<span class="cm">// Default export</span>
+<span class="kw">export default class</span> <span class="ty">UserService</span> {
+  <span class="fn">getAll</span>(): <span class="ty">User</span>[] { <span class="kw">return</span> []; }
+}
+
+<span class="cm">// import default</span>
+<span class="kw">import</span> UserService <span class="kw">from</span> <span class="st">"./UserService"</span>;</pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="async">
+  <div class="section-header">
+    <span class="phase-badge phase-7">Phase 7</span>
+    <h2>Async / Promises</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>async/await with proper typing</h3>
+        <p>Promise&lt;T&gt; is the return type of every async function.</p>
+      </div>
+      <span class="type-tag">Promise&lt;T&gt;</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>async.ts</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="kw">interface</span> <span class="ty">Post</span> { id: <span class="ty">number</span>; title: <span class="ty">string</span>; body: <span class="ty">string</span> }
+
+<span class="cm">// async function always returns Promise&lt;T&gt;</span>
+<span class="kw">async function</span> <span class="fn">fetchPost</span>(id: <span class="ty">number</span>): Promise&lt;<span class="ty">Post</span>&gt; {
+  <span class="kw">const</span> res = <span class="kw">await</span> fetch(<span class="st">`https://api.example.com/posts/${id}`</span>);
+  <span class="kw">if</span> (!res.ok) <span class="kw">throw new</span> Error(<span class="st">"Failed"</span>);
+  <span class="kw">return</span> res.json() <span class="kw">as</span> Promise&lt;<span class="ty">Post</span>&gt;;
+}
+
+<span class="cm">// Error handling with try/catch</span>
+<span class="kw">async function</span> <span class="fn">loadData</span>(): Promise&lt;<span class="ty">void</span>&gt; {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> post = <span class="kw">await</span> <span class="fn">fetchPost</span>(<span class="nm">1</span>);
+    console.log(post.title);
+  } <span class="kw">catch</span> (err) {
+    <span class="kw">if</span> (err <span class="kw">instanceof</span> Error) console.error(err.message);
+  }
+}
+
+<span class="cm">// Promise.all — run in parallel</span>
+<span class="kw">async function</span> <span class="fn">fetchMany</span>(ids: <span class="ty">number</span>[]): Promise&lt;<span class="ty">Post</span>[]&gt; {
+  <span class="kw">return</span> Promise.all(ids.map(id => <span class="fn">fetchPost</span>(id)));
+}
+
+<span class="cm">// Generic fetch helper</span>
+<span class="kw">async function</span> <span class="fn">get</span>&lt;<span class="ty">T</span>&gt;(url: <span class="ty">string</span>): Promise&lt;<span class="ty">T</span>&gt; {
+  <span class="kw">const</span> res = <span class="kw">await</span> fetch(url);
+  <span class="kw">return</span> res.json();
+}
+<span class="kw">const</span> post = <span class="kw">await</span> get&lt;<span class="ty">Post</span>&gt;(<span class="st">"/api/post/1"</span>);</pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="react">
+  <div class="section-header">
+    <span class="phase-badge phase-7">Phase 7</span>
+    <h2>TypeScript + React</h2>
+  </div>
+
+  <div class="concept">
+    <div class="concept-header">
+      <div>
+        <h3>Typing React components & hooks</h3>
+        <p>Props, state, event handlers, and refs — all properly typed.</p>
+      </div>
+      <span class="type-tag">FC · hooks · events</span>
+    </div>
+    <div class="code-block">
+      <div class="code-label"><span>Button.tsx</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="kw">import</span> React, { useState, useRef } <span class="kw">from</span> <span class="st">"react"</span>;
+
+<span class="cm">// Type your props with an interface</span>
+<span class="kw">interface</span> <span class="ty">ButtonProps</span> {
+  label: <span class="ty">string</span>;
+  onClick: () => <span class="ty">void</span>;
+  variant?: <span class="st">"primary"</span> | <span class="st">"secondary"</span>;
+  disabled?: <span class="ty">boolean</span>;
+  children?: React.<span class="ty">ReactNode</span>;
+}
+
+<span class="cm">// Functional component — React.FC or just return JSX</span>
+<span class="kw">const</span> Button: React.<span class="ty">FC</span>&lt;<span class="ty">ButtonProps</span>&gt; = ({
+  label, onClick, variant = <span class="st">"primary"</span>, disabled, children
+}) => (
+  &lt;button onClick={onClick} disabled={disabled} className={variant}&gt;
+    {label} {children}
+  &lt;/button&gt;
+);
+
+<span class="cm">// useState — type is inferred or explicit</span>
+<span class="kw">const</span> [count, setCount] = useState&lt;<span class="ty">number</span>&gt;(<span class="nm">0</span>);
+<span class="kw">const</span> [user, setUser]   = useState&lt;<span class="ty">User</span> | <span class="ty">null</span>&gt;(<span class="bo">null</span>);
+
+<span class="cm">// useRef — type the DOM element</span>
+<span class="kw">const</span> inputRef = useRef&lt;<span class="ty">HTMLInputElement</span>&gt;(<span class="bo">null</span>);
+
+<span class="cm">// Event handlers</span>
+<span class="kw">const</span> <span class="fn">handleChange</span> = (e: React.<span class="ty">ChangeEvent</span>&lt;<span class="ty">HTMLInputElement</span>&gt;) => {
+  console.log(e.target.value);
+};
+<span class="kw">const</span> <span class="fn">handleSubmit</span> = (e: React.<span class="ty">FormEvent</span>&lt;<span class="ty">HTMLFormElement</span>&gt;) => {
+  e.preventDefault();
+};
+
+<span class="cm">// Custom hook with return type</span>
+<span class="kw">function</span> <span class="fn">useCounter</span>(initial = <span class="nm">0</span>) {
+  <span class="kw">const</span> [n, setN] = useState(initial);
+  <span class="kw">return</span> {
+    count: n,
+    increment: () => setN(n => n + <span class="nm">1</span>),
+    reset: () => setN(initial),
+  };
+}
+<span class="kw">type</span> <span class="ty">UseCounter</span> = ReturnType&lt;<span class="kw">typeof</span> useCounter&gt;;</pre>
+    </div>
+  </div>
+
+  <div class="tip" style="margin-top:16px"><span class="icon">💡</span> Install types for libraries: <code>npm install -D @types/react @types/react-dom @types/node</code>. Most modern libraries ship their own types and don't need a separate @types package.</div>
+</section>
+
+<hr class="divider">
+<p style="color:var(--muted);font-size:13px;text-align:center;padding-bottom:40px">TypeScript Complete Notes · All phases covered · Happy coding 🚀</p>
+
+</main>
+</div>
+
+<script>
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied!';
+    setTimeout(() => btn.textContent = 'copy', 2000);
+  });
+}
+
+// Active sidebar link on scroll
+const sections = document.querySelectorAll('.section');
+const links = document.querySelectorAll('.sidebar nav a');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.sidebar nav a[href="#${entry.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
